@@ -1,0 +1,913 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Darshan Patel — Power Electronics Engineer · SST / DAB / AFE</title>
+<meta name="description" content="Darshan Patel, MSEE — power electronics engineer building solid-state-transformer-class hardware: dual active bridge converters, active front ends, and HIL-validated fault detection for datacenter and grid medium-voltage power." />
+<meta name="theme-color" content="#0a0c10" />
+
+<!-- Open Graph / share preview -->
+<meta property="og:type" content="website" />
+<meta property="og:title" content="Darshan Patel — Power Electronics Engineer" />
+<meta property="og:description" content="SST-class hardware for the datacenter power era: DAB converters, active front ends, HIL fault detection. 99.01% fault-detection accuracy, UL-compliant tooling, 4.0 GPA MSEE." />
+
+<!-- High-voltage favicon -->
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230a0c10'/%3E%3Cpath d='M18 5 L9 18 H15 L14 27 L23 13 H17 Z' fill='%23FFCF4D'/%3E%3C/svg%3E" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800;900&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+
+<style>
+:root{
+  --void:#0a0c10;
+  --void-2:#0d1016;
+  --panel:#12151d;
+  --panel-2:#171b25;
+  --line:rgba(255,255,255,.09);
+  --line-strong:rgba(255,255,255,.18);
+  --hv:#FFCF4D;          /* high-voltage amber  */
+  --hv-deep:#E9A93B;
+  --arc:#37E0E8;         /* arc / telemetry cyan */
+  --violet:#8A7CFF;      /* third-phase glow     */
+  --grid:#54D17A;        /* sensing green        */
+  --ink:#EAEEF4;
+  --ink-2:#AEB7C4;
+  --muted:#737E8E;
+  --maxw:1180px;
+  --r:14px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;background:var(--void);color:var(--ink);
+  font-family:"IBM Plex Sans",system-ui,sans-serif;
+  font-size:16px;line-height:1.6;letter-spacing:.1px;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{ /* ambient grid texture */
+  content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.5;
+  background:
+    radial-gradient(900px 600px at 78% -8%, rgba(255,207,77,.07), transparent 60%),
+    radial-gradient(800px 600px at 0% 100%, rgba(55,224,232,.06), transparent 55%),
+    linear-gradient(var(--void),var(--void));
+}
+a{color:inherit;text-decoration:none}
+img{max-width:100%}
+::selection{background:var(--hv);color:#0a0c10}
+
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}
+.eyebrow{
+  font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;
+  letter-spacing:.32em;text-transform:uppercase;color:var(--muted);
+}
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 28px;position:relative;z-index:2}
+
+/* ============ NAV ============ */
+.nav{
+  position:fixed;top:0;left:0;right:0;z-index:60;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 28px;
+  background:linear-gradient(180deg,rgba(10,12,16,.92),rgba(10,12,16,.55) 70%,transparent);
+  backdrop-filter:blur(8px);border-bottom:1px solid transparent;transition:border-color .3s,background .3s;
+}
+.nav.scrolled{border-bottom:1px solid var(--line);background:rgba(10,12,16,.94)}
+.brand{display:flex;align-items:center;gap:11px;font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:.04em}
+.brand .mark{
+  width:34px;height:34px;border:1.5px solid var(--hv);border-radius:9px;
+  display:grid;place-items:center;color:var(--hv);font-size:14px;position:relative;overflow:hidden;
+  box-shadow:0 0 18px rgba(255,207,77,.22) inset, 0 0 0 1px rgba(255,207,77,.08);
+}
+.brand .mark::after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 40%,rgba(255,207,77,.25) 50%,transparent 60%);transform:translateX(-120%);animation:sweep 5s var(--ease) infinite}
+@keyframes sweep{0%,72%{transform:translateX(-120%)}82%,100%{transform:translateX(120%)}}
+.brand small{display:block;font-family:"JetBrains Mono",monospace;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:.18em;margin-top:1px}
+.navlinks{display:flex;align-items:center;gap:28px}
+.navlinks a{font-family:"JetBrains Mono",monospace;font-size:12.5px;letter-spacing:.08em;color:var(--ink-2);transition:color .2s}
+.navlinks a:hover{color:var(--hv)}
+.nav-cta{
+  font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:700;letter-spacing:.06em;
+  padding:9px 16px;border:1px solid var(--hv);border-radius:9px;color:var(--hv);transition:.2s;
+}
+.nav-cta:hover{background:var(--hv);color:#0a0c10;box-shadow:0 0 22px rgba(255,207,77,.3)}
+.burger{display:none;background:none;border:0;color:var(--ink);cursor:pointer;padding:6px}
+.burger svg{width:26px;height:26px}
+
+/* ============ HERO ============ */
+.hero{position:relative;min-height:100vh;display:flex;align-items:flex-end;padding-bottom:46px;overflow:hidden}
+#bay{position:absolute;inset:0;z-index:0;display:block}
+.hero-fallback{position:absolute;inset:0;z-index:0;opacity:0;transition:opacity .6s;
+  background:
+   radial-gradient(60% 50% at 70% 30%,rgba(255,207,77,.10),transparent 70%),
+   radial-gradient(50% 40% at 20% 70%,rgba(55,224,232,.10),transparent 70%);}
+.hero-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(180deg,rgba(10,12,16,.55) 0%,transparent 26%,transparent 52%,rgba(10,12,16,.86) 100%);}
+
+.statusbar{
+  position:absolute;top:78px;left:0;right:0;z-index:3;
+  border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:rgba(10,12,16,.4);backdrop-filter:blur(4px);
+}
+.statusbar .wrap{display:flex;align-items:center;gap:26px;padding-top:8px;padding-bottom:8px;flex-wrap:wrap}
+.statusbar .it{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.14em;color:var(--muted);display:flex;align-items:center;gap:8px}
+.statusbar .it b{color:var(--ink-2);font-weight:500}
+.live-dot{width:7px;height:7px;border-radius:50%;background:var(--grid);box-shadow:0 0 0 0 rgba(84,209,122,.7);animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(84,209,122,.55)}70%{box-shadow:0 0 0 8px rgba(84,209,122,0)}100%{box-shadow:0 0 0 0 rgba(84,209,122,0)}}
+
+.hero-content{position:relative;z-index:3;width:100%}
+.hero-tag{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.hero-tag .chip{font-family:"JetBrains Mono",monospace;font-size:11px;font-weight:700;letter-spacing:.2em;
+  color:var(--hv);border:1px solid rgba(255,207,77,.4);border-radius:6px;padding:5px 10px;background:rgba(255,207,77,.05)}
+.hero h1{
+  font-family:"Archivo",sans-serif;font-weight:900;letter-spacing:-.01em;line-height:.94;
+  font-size:clamp(48px,9vw,116px);margin:0 0 14px;text-transform:uppercase;
+}
+.hero h1 .lo{display:block;color:transparent;-webkit-text-stroke:1.4px var(--line-strong);}
+.hero .role{font-family:"JetBrains Mono",monospace;font-size:clamp(13px,1.7vw,17px);letter-spacing:.06em;color:var(--hv);font-weight:500;margin-bottom:18px}
+.hero .role span{color:var(--muted)}
+.hero .thesis{max-width:640px;color:var(--ink-2);font-size:clamp(15px,1.8vw,18.5px);margin:0 0 30px}
+.hero .thesis b{color:var(--ink);font-weight:600}
+
+.btns{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:42px}
+.btn{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:700;letter-spacing:.04em;
+  padding:14px 22px;border-radius:11px;display:inline-flex;align-items:center;gap:10px;transition:.22s var(--ease);cursor:pointer;border:1px solid transparent}
+.btn.solid{background:var(--hv);color:#0a0c10}
+.btn.solid:hover{box-shadow:0 0 30px rgba(255,207,77,.4);transform:translateY(-2px)}
+.btn.ghost{border-color:var(--line-strong);color:var(--ink)}
+.btn.ghost:hover{border-color:var(--arc);color:var(--arc);box-shadow:0 0 26px rgba(55,224,232,.18)}
+.btn svg{width:15px;height:15px}
+
+/* HUD readout strip */
+.hud{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);
+  border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:760px}
+.hud .cell{background:rgba(13,16,22,.72);backdrop-filter:blur(6px);padding:16px 18px}
+.hud .k{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;margin-bottom:7px}
+.hud .v{font-family:"Archivo",sans-serif;font-weight:800;font-size:clamp(22px,3vw,30px);color:var(--ink);line-height:1}
+.hud .v .u{font-family:"JetBrains Mono",monospace;font-size:13px;font-weight:500;color:var(--hv);margin-left:3px}
+
+/* ============ SECTION SCAFFOLD ============ */
+.section{padding:104px 0;position:relative;border-top:1px solid var(--line)}
+.shead{display:flex;align-items:baseline;gap:22px;margin-bottom:14px;flex-wrap:wrap}
+.shead .idx{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;color:var(--hv);letter-spacing:.2em}
+.shead .name{font-family:"JetBrains Mono",monospace;font-size:12px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--muted)}
+.shead .rule{flex:1;height:1px;background:var(--line);min-width:40px}
+.stitle{font-family:"Archivo",sans-serif;font-weight:800;letter-spacing:-.01em;font-size:clamp(30px,5vw,52px);line-height:1.04;margin:0 0 18px;text-transform:uppercase}
+.slead{max-width:680px;color:var(--ink-2);font-size:17px;margin:0 0 44px}
+
+/* reveal */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+
+/* ============ DOSSIER (about) ============ */
+.dossier{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:start}
+.dcard{background:linear-gradient(180deg,var(--panel),var(--void-2));border:1px solid var(--line);border-radius:var(--r);padding:30px 32px;position:relative}
+.dcard p{color:var(--ink-2);margin:0 0 16px}
+.dcard p:last-child{margin-bottom:0}
+.dcard b{color:var(--ink);font-weight:600}
+.dcard .hv{color:var(--hv);font-weight:600}
+.corner{position:absolute;width:13px;height:13px;border-color:var(--hv);opacity:.6}
+.corner.tl{top:-1px;left:-1px;border-left:2px solid;border-top:2px solid}
+.corner.br{bottom:-1px;right:-1px;border-right:2px solid;border-bottom:2px solid}
+.specsheet{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.specrow{background:var(--panel);display:flex;justify-content:space-between;align-items:center;padding:15px 20px;gap:14px}
+.specrow .lab{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase}
+.specrow .val{font-family:"Archivo",sans-serif;font-weight:700;font-size:15px;text-align:right}
+.specrow .val .small{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--ink-2);font-weight:500;display:block}
+
+/* ============ STACK (capabilities) ============ */
+.stackgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.scell{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:26px 24px;transition:.3s var(--ease);position:relative;overflow:hidden}
+.scell::before{content:"";position:absolute;left:0;top:0;height:2px;width:100%;background:linear-gradient(90deg,var(--hv),transparent);transform:scaleX(0);transform-origin:left;transition:transform .4s var(--ease)}
+.scell:hover{transform:translateY(-4px);border-color:var(--line-strong);background:var(--panel-2)}
+.scell:hover::before{transform:scaleX(1)}
+.scell .num{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--hv);letter-spacing:.16em;margin-bottom:14px}
+.scell h3{font-family:"Archivo",sans-serif;font-weight:800;font-size:19px;margin:0 0 10px;text-transform:uppercase;letter-spacing:.01em}
+.scell p{color:var(--ink-2);font-size:14.5px;margin:0 0 16px}
+.tags{display:flex;flex-wrap:wrap;gap:7px}
+.tag{font-family:"JetBrains Mono",monospace;font-size:10.5px;letter-spacing:.04em;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:4px 10px;background:rgba(255,255,255,.02)}
+
+/* ============ PROJECTS ============ */
+.feature{display:grid;grid-template-columns:1fr 1.08fr;gap:0;border:1px solid var(--line);border-radius:18px;overflow:hidden;background:var(--panel);margin-bottom:24px}
+.feature.flip .fmeta{order:2}
+.fmeta{padding:36px 38px;display:flex;flex-direction:column}
+.fdiagram{background:
+   linear-gradient(180deg,#0c0f15,#090b10);
+   border-left:1px solid var(--line);display:flex;align-items:center;justify-content:center;padding:26px;min-height:340px}
+.feature.flip .fdiagram{border-left:0;border-right:1px solid var(--line)}
+.fchip-row{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+.status{font-family:"JetBrains Mono",monospace;font-size:10px;font-weight:700;letter-spacing:.14em;padding:5px 10px;border-radius:5px;text-transform:uppercase}
+.status.dev{color:var(--arc);border:1px solid rgba(55,224,232,.4);background:rgba(55,224,232,.06)}
+.status.val{color:var(--hv);border:1px solid rgba(255,207,77,.4);background:rgba(255,207,77,.06)}
+.status.dep{color:var(--grid);border:1px solid rgba(84,209,122,.4);background:rgba(84,209,122,.06)}
+.fclass{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.1em}
+.feature h3{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(24px,3.2vw,33px);margin:0 0 6px;text-transform:uppercase;line-height:1}
+.feature .sub{font-family:"JetBrains Mono",monospace;font-size:12.5px;color:var(--hv);letter-spacing:.04em;margin-bottom:18px}
+.feature p{color:var(--ink-2);font-size:15px;margin:0 0 22px}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:auto;padding-top:8px;border-top:1px solid var(--line)}
+.metric .mv{font-family:"Archivo",sans-serif;font-weight:800;font-size:24px;color:var(--hv);line-height:1}
+.metric .ml{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;margin-top:6px}
+
+/* smaller case files */
+.casegrid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:24px}
+.case{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:24px;transition:.3s var(--ease);display:flex;flex-direction:column}
+.case:hover{transform:translateY(-4px);border-color:var(--line-strong)}
+.case .top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:10px}
+.case h4{font-family:"Archivo",sans-serif;font-weight:800;font-size:18px;margin:0 0 8px;text-transform:uppercase;line-height:1.05}
+.case p{color:var(--ink-2);font-size:13.5px;margin:0 0 16px;flex:1}
+.case .row{display:flex;gap:18px;border-top:1px solid var(--line);padding-top:14px}
+.case .row .mv{font-family:"Archivo",sans-serif;font-weight:800;font-size:17px;color:var(--hv)}
+.case .row .ml{font-family:"JetBrains Mono",monospace;font-size:9.5px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;margin-top:4px}
+
+/* ============ TIMELINE ============ */
+.tl{position:relative;margin-left:6px;padding-left:34px}
+.tl::before{content:"";position:absolute;left:0;top:6px;bottom:6px;width:2px;background:linear-gradient(180deg,var(--hv),rgba(255,207,77,.05))}
+.tlitem{position:relative;padding:0 0 38px}
+.tlitem:last-child{padding-bottom:0}
+.tlitem::before{content:"";position:absolute;left:-40px;top:5px;width:13px;height:13px;border-radius:50%;background:var(--void);border:2px solid var(--hv);box-shadow:0 0 0 4px rgba(255,207,77,.08)}
+.tlitem .when{font-family:"JetBrains Mono",monospace;font-size:11.5px;letter-spacing:.1em;color:var(--arc);margin-bottom:6px}
+.tlitem h4{font-family:"Archivo",sans-serif;font-weight:800;font-size:21px;margin:0 0 2px;text-transform:uppercase}
+.tlitem .org{font-family:"JetBrains Mono",monospace;font-size:13px;color:var(--ink-2);margin-bottom:12px}
+.tlitem ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:14.5px}
+.tlitem li{margin-bottom:6px}
+
+/* ============ CREDS ============ */
+.credgrid{display:grid;grid-template-columns:1.3fr 1fr;gap:30px}
+.pubs{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.pub{background:var(--panel);padding:18px 22px;display:flex;gap:16px;align-items:flex-start;transition:.25s}
+.pub:hover{background:var(--panel-2)}
+.pub .no{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--hv);font-weight:700;padding-top:2px}
+.pub .t{font-size:14.5px;color:var(--ink);font-weight:500}
+.pub .meta{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);margin-top:4px;letter-spacing:.05em}
+.awards{display:flex;flex-direction:column;gap:14px}
+.award{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
+.award .ah{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.award h5{font-family:"Archivo",sans-serif;font-weight:800;font-size:15px;margin:0;text-transform:uppercase}
+.award .amt{font-family:"JetBrains Mono",monospace;font-size:12px;color:var(--hv);font-weight:700;white-space:nowrap}
+.award p{margin:8px 0 0;font-size:13px;color:var(--ink-2)}
+
+/* ============ CONTACT ============ */
+.contact-inner{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.contact h2{font-family:"Archivo",sans-serif;font-weight:900;font-size:clamp(34px,6vw,68px);line-height:.96;margin:0 0 18px;text-transform:uppercase}
+.contact h2 em{font-style:normal;color:var(--hv)}
+.contact p{color:var(--ink-2);font-size:17px;max-width:440px}
+.linklist{display:flex;flex-direction:column;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+.linkrow{background:var(--panel);padding:20px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;transition:.25s var(--ease)}
+.linkrow:hover{background:var(--panel-2);padding-left:30px}
+.linkrow .l{font-family:"JetBrains Mono",monospace;font-size:11px;letter-spacing:.16em;color:var(--muted);text-transform:uppercase}
+.linkrow .r{font-family:"Archivo",sans-serif;font-weight:700;font-size:16px}
+.linkrow .arr{color:var(--hv);transition:transform .25s}
+.linkrow:hover .arr{transform:translateX(5px)}
+
+/* ============ FOOTER ============ */
+.foot{border-top:1px solid var(--line);padding:34px 0;text-align:center}
+.foot .wrap{display:flex;flex-direction:column;gap:8px;align-items:center}
+.foot .glyph{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--muted);letter-spacing:.14em}
+.foot .def{max-width:560px;font-size:12px;color:var(--muted);font-family:"JetBrains Mono",monospace;line-height:1.7}
+
+/* diagram svg base */
+.pe-svg{width:100%;height:auto}
+.pe-svg text{font-family:"JetBrains Mono",monospace}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:920px){
+  .dossier,.credgrid,.contact-inner{grid-template-columns:1fr}
+  .stackgrid,.casegrid,.metrics{grid-template-columns:1fr 1fr}
+  .feature,.feature.flip .fmeta{grid-template-columns:1fr;display:block}
+  .feature{display:flex;flex-direction:column}
+  .feature.flip{flex-direction:column}
+  .feature.flip .fmeta{order:0}
+  .fdiagram{border-left:0;border-top:1px solid var(--line);min-height:0}
+  .feature.flip .fdiagram{border-right:0}
+}
+@media (max-width:640px){
+  .wrap{padding:0 18px}
+  .nav{padding:12px 18px}
+  .navlinks{position:fixed;inset:0 0 auto 0;top:0;flex-direction:column;gap:0;background:var(--void);
+    padding:80px 18px 24px;transform:translateY(-104%);transition:transform .4s var(--ease);align-items:stretch;border-bottom:1px solid var(--line);height:auto}
+  .navlinks.open{transform:none}
+  .navlinks a{padding:16px 4px;border-bottom:1px solid var(--line);font-size:15px}
+  .nav-cta{margin-top:14px;text-align:center}
+  .burger{display:block;z-index:70}
+  .hud,.stackgrid,.casegrid,.metrics{grid-template-columns:1fr}
+  .hud{max-width:none}
+  .hud .cell{display:flex;align-items:baseline;justify-content:space-between}
+  .hud .k{margin-bottom:0}
+  .statusbar{display:none}
+  .section{padding:74px 0}
+  .fmeta{padding:26px 24px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .reveal{opacity:1;transform:none}
+}
+:focus-visible{outline:2px solid var(--arc);outline-offset:3px;border-radius:4px}
+</style>
+</head>
+<body>
+
+<!-- ===================== NAV ===================== -->
+<nav class="nav" id="nav">
+  <a class="brand" href="#top" aria-label="Darshan Patel — home">
+    <span class="mark">DP</span>
+    <span>DARSHAN PATEL<small>POWER ELECTRONICS · MSEE</small></span>
+  </a>
+  <div class="navlinks" id="navlinks">
+    <a href="#dossier">Dossier</a>
+    <a href="#stack">Stack</a>
+    <a href="#projects">Projects</a>
+    <a href="#history">History</a>
+    <a href="#creds">Record</a>
+    <a class="nav-cta" href="#contact">Establish link →</a>
+  </div>
+  <button class="burger" id="burger" aria-label="Toggle menu" aria-expanded="false">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+</nav>
+
+<!-- ===================== HERO ===================== -->
+<header class="hero" id="top">
+  <canvas id="bay"></canvas>
+  <div class="hero-fallback" id="fallback"></div>
+  <div class="hero-veil"></div>
+
+  <div class="statusbar">
+    <div class="wrap">
+      <span class="it"><span class="live-dot"></span>GRID&nbsp;STATUS&nbsp;/&nbsp;<b>ONLINE</b></span>
+      <span class="it">BAY <b>00</b> · GRID CONTROL</span>
+      <span class="it">LOCATION <b>AUSTIN, TX</b></span>
+      <span class="it">CLEARANCE <b>OPEN&nbsp;TO&nbsp;HIRE</b></span>
+    </div>
+  </div>
+
+  <div class="wrap hero-content">
+    <div class="hero-tag">
+      <span class="chip">⚡ HIGH VOLTAGE</span>
+      <span class="eyebrow">[ 00 ] GRID CONTROL BAY</span>
+    </div>
+    <h1>Darshan<br><span class="lo">Patel</span></h1>
+    <div class="role">POWER ELECTRONICS ENGINEER&nbsp;&nbsp;<span>//</span>&nbsp;&nbsp;SST · DAB · ACTIVE FRONT END · HIL</div>
+    <p class="thesis">I build the <b>medium-voltage conversion hardware</b> behind the datacenter power era — dual active bridges, active front ends, planar magnetics, and HIL-validated protection. Schematic to silicon to <b>field-validated</b> at 99%+ accuracy.</p>
+    <div class="btns">
+      <a class="btn solid" href="#projects">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        View field projects
+      </a>
+      <a class="btn ghost" href="resume.pdf" download>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>
+        Download résumé
+      </a>
+    </div>
+
+    <div class="hud" aria-label="live system readout">
+      <div class="cell"><div class="k">Peak bus</div><div class="v"><span class="count" data-to="800" data-suffix="">0</span><span class="u">V DC</span></div></div>
+      <div class="cell"><div class="k">Switching</div><div class="v"><span class="count" data-to="100">0</span><span class="u">kHz SiC</span></div></div>
+      <div class="cell"><div class="k">Fault detect</div><div class="v"><span class="count" data-to="99.01" data-dec="2">0</span><span class="u">%</span></div></div>
+      <div class="cell"><div class="k">False alarm</div><div class="v"><span class="count" data-to="0.27" data-dec="2">0</span><span class="u">%</span></div></div>
+    </div>
+  </div>
+</header>
+
+<!-- ===================== DOSSIER ===================== -->
+<section class="section" id="dossier">
+  <div class="wrap reveal">
+    <div class="shead">
+      <span class="idx">[ 01 ]</span><span class="name">Operator Dossier</span><span class="rule"></span>
+    </div>
+    <h2 class="stitle">Hardware that ships,<br>not slideware.</h2>
+    <div class="dossier">
+      <div class="dcard">
+        <span class="corner tl"></span><span class="corner br"></span>
+        <p>I'm a power electronics engineer focused on the conversion stack that the AI-datacenter and grid-modernization buildout actually runs on: <b>solid-state-transformer-class topologies</b> — active front ends, dual active bridges, planar magnetics, and the controls and protection that hold them together at medium voltage.</p>
+        <p>Across R&amp;D at <b>Polyax</b>, NSF-funded research at <b>Texas A&amp;M–Kingsville</b>, and industry work at Lubi EV Solutions, I've taken hardware from <span class="hv">blank schematic through layout, compliance, and field validation</span> — 10+ high-voltage PCBAs in Altium, India's first UL-compliant EVSE simulator, and HIL fault classifiers running at <span class="hv">99.01% accuracy</span> on Opal-RT.</p>
+        <p>I care about the unglamorous parts that decide whether a converter survives the field: thermal margins, EMI, ZVS across load, false-trip-free protection, and test automation that turns a two-week validation cycle into days.</p>
+      </div>
+      <div class="specsheet">
+        <div class="specrow"><span class="lab">Degree</span><span class="val">M.S. Electrical Eng.<span class="small">TAMU–Kingsville · GPA 4.0</span></span></div>
+        <div class="specrow"><span class="lab">Specialization</span><span class="val">Power Electronics<span class="small">SST · DAB · AFE · MV conversion</span></span></div>
+        <div class="specrow"><span class="lab">Research</span><span class="val">NSF CNS-2219733<span class="small">Smart-inverter fault detection</span></span></div>
+        <div class="specrow"><span class="lab">Publications</span><span class="val">5 × IEEE<span class="small">Peer-reviewed, first author</span></span></div>
+        <div class="specrow"><span class="lab">Base</span><span class="val">Austin, Texas<span class="small">Open to relocation</span></span></div>
+        <div class="specrow"><span class="lab">Status</span><span class="val" style="color:var(--grid)">Available<span class="small">Full-time / contract</span></span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== STACK ===================== -->
+<section class="section" id="stack">
+  <div class="wrap reveal">
+    <div class="shead"><span class="idx">[ 02 ]</span><span class="name">Conversion Stack</span><span class="rule"></span></div>
+    <h2 class="stitle">Co-designed, end to end.</h2>
+    <p class="slead">I work the whole stack as one system — power stage, magnetics, control, and protection co-designed instead of bolted together. The subsystems I own:</p>
+    <div class="stackgrid">
+      <div class="scell"><div class="num">01 / POWER STAGE</div><h3>WBG Power Stages</h3><p>SiC/GaN half- and full-bridge design, gate-drive selection, switching-loss and power-budget analysis, ZVS/ZCS optimization across the load range.</p><div class="tags"><span class="tag">SiC</span><span class="tag">Gate drivers</span><span class="tag">DAB / AFE</span><span class="tag">Flyback / Boost</span><span class="tag">Thermal</span></div></div>
+      <div class="scell"><div class="num">02 / MAGNETICS</div><h3>HF Magnetics</h3><p>High-frequency transformer and inductor design for MV isolation — planar approaches, leakage-inductance shaping for DAB, insulation coordination, loss correlation to hardware.</p><div class="tags"><span class="tag">Planar</span><span class="tag">Lk shaping</span><span class="tag">MV isolation</span><span class="tag">Loss modeling</span></div></div>
+      <div class="scell"><div class="num">03 / CONTROL</div><h3>Digital Control</h3><p>Closed-loop current/voltage control, SRF-PLL grid sync, phase-shift modulation for DAB, dq control for AFE, implemented in bare-metal C and validated against device di/dt &amp; dv/dt.</p><div class="tags"><span class="tag">SRF-PLL</span><span class="tag">dq control</span><span class="tag">Phase-shift</span><span class="tag">MATLAB/Simulink</span></div></div>
+      <div class="scell"><div class="num">04 / PROTECTION</div><h3>Fast Protection</h3><p>Microsecond fault detection without false trips — sensing chains, desat/OC protection, and ML-assisted fault classification validated under realistic injection.</p><div class="tags"><span class="tag">Fault injection</span><span class="tag">CNN-LSTM</span><span class="tag">XGBoost</span><span class="tag">FMEA</span></div></div>
+      <div class="scell"><div class="num">05 / HARDWARE</div><h3>HV PCBA &amp; Layout</h3><p>10+ high-voltage boards in Altium — schematic through layout, creepage/clearance, EMI/RF mitigation, harness &amp; panel design, DFM, BOM optimization.</p><div class="tags"><span class="tag">Altium</span><span class="tag">EMI/RF</span><span class="tag">Creepage</span><span class="tag">DFM</span><span class="tag">Harness</span></div></div>
+      <div class="scell"><div class="num">06 / VALIDATION</div><h3>HIL &amp; Test Automation</h3><p>Opal-RT OP4510 hardware-in-the-loop, fault-injection benches, and Python/LabVIEW automation that cut validation cycle time by 40%.</p><div class="tags"><span class="tag">Opal-RT</span><span class="tag">PSIM</span><span class="tag">LabVIEW</span><span class="tag">Python</span><span class="tag">CAN/Modbus</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section class="section" id="projects">
+  <div class="wrap reveal">
+    <div class="shead"><span class="idx">[ 03 ]</span><span class="name">Field Projects</span><span class="rule"></span></div>
+    <h2 class="stitle">Selected hardware.</h2>
+    <p class="slead">Active development on the building blocks of a solid-state transformer, plus validated and field-deployed systems behind them.</p>
+
+    <!-- DAB -->
+    <article class="feature">
+      <div class="fmeta">
+        <div class="fchip-row"><span class="status dev">● In development</span><span class="fclass">SST BUILDING BLOCK · ISOLATED DC–DC</span></div>
+        <h3>Dual Active Bridge</h3>
+        <div class="sub">Bidirectional 800 V ↔ 400 V · ~10 kW · SiC · ~100 kHz</div>
+        <p>An isolated, bidirectional DC–DC stage for medium-voltage power conversion. SiC full bridges on both sides drive a high-frequency planar transformer; extended-phase-shift modulation holds soft switching (ZVS) across the load range while leakage inductance is tuned to shape the power-transfer curve. The galvanic isolation building block of an SST for datacenter and grid-edge power.</p>
+        <div class="metrics">
+          <div class="metric"><div class="mv">≥98%</div><div class="ml">Target η</div></div>
+          <div class="metric"><div class="mv">ZVS</div><div class="ml">Full load range</div></div>
+          <div class="metric"><div class="mv">Bidir.</div><div class="ml">G2V / V2G flow</div></div>
+        </div>
+      </div>
+      <div class="fdiagram" id="diag-dab"></div>
+    </article>
+
+    <!-- AFE -->
+    <article class="feature flip">
+      <div class="fmeta">
+        <div class="fchip-row"><span class="status dev">● In development</span><span class="fclass">SST FRONT STAGE · AC–DC RECTIFIER</span></div>
+        <h3>Active Front End</h3>
+        <div class="sub">3φ 480 V grid → 800 V DC · Unity PF · THD &lt; 3%</div>
+        <p>A regenerative three-phase AC–DC stage that pulls clean, near-sinusoidal current at unity power factor and regulates a stiff 800 V DC bus. SRF-PLL grid synchronization with dq current control on a SiC bridge (T-type / Vienna), engineered for low THD and bidirectional power flow — the grid-facing front end of the conversion chain.</p>
+        <div class="metrics">
+          <div class="metric"><div class="mv">&lt;3%</div><div class="ml">Current THD</div></div>
+          <div class="metric"><div class="mv">~1.0</div><div class="ml">Power factor</div></div>
+          <div class="metric"><div class="mv">4-quad</div><div class="ml">Regenerative</div></div>
+        </div>
+      </div>
+      <div class="fdiagram" id="diag-afe"></div>
+    </article>
+
+    <!-- NSF -->
+    <article class="feature">
+      <div class="fmeta">
+        <div class="fchip-row"><span class="status val">● Validated</span><span class="fclass">NSF RESEARCH · ML FAULT DETECTION</span></div>
+        <h3>HIL Fault Classifier</h3>
+        <div class="sub">CNN-LSTM + XGBoost · Opal-RT OP4510 + Raspberry Pi 4</div>
+        <p>Real-time fault detection for grid-tied solar inverters, trained on injected faults across low- and medium-voltage interfaces. A CNN-LSTM classifier hit 99.01% accuracy at a 0.27% false-alarm rate; an XGBoost model with 16 engineered thermal features (69→23 via physics-weighted mutual information) reached 99.09% on 8.4 M training samples — edge-deployable on the Pi.</p>
+        <div class="metrics">
+          <div class="metric"><div class="mv">99.01%</div><div class="ml">CNN-LSTM acc.</div></div>
+          <div class="metric"><div class="mv">0.27%</div><div class="ml">False alarm</div></div>
+          <div class="metric"><div class="mv">8.4M</div><div class="ml">Train samples</div></div>
+        </div>
+      </div>
+      <div class="fdiagram" id="diag-hil"></div>
+    </article>
+
+    <!-- smaller case files -->
+    <div class="casegrid">
+      <div class="case">
+        <div class="top"><div><h4>EVSE Simulator</h4></div><span class="status dep">Deployed</span></div>
+        <p>India's first EVSE simulator — schematic to compliance. CAN / Modbus / SPI / I²C stacks, custom fixtures, and full UL 2202 / 2251 / 2733 validation. Python + LabVIEW automation cut test-cycle time 40%.</p>
+        <div class="row"><div><div class="mv">40%</div><div class="ml">Faster test</div></div><div><div class="mv">3× UL</div><div class="ml">Compliant</div></div></div>
+      </div>
+      <div class="case">
+        <div class="top"><div><h4>MPPT Solar Controller</h4></div><span class="status dep">Deployed</span></div>
+        <p>MPPT pump controller with optimized MOSFET / gate-driver selection for switching-loss reduction — delivered higher field output with a leaner, cheaper, thermally-safe BOM.</p>
+        <div class="row"><div><div class="mv">35%</div><div class="ml">More output</div></div><div><div class="mv">75%</div><div class="ml">BOM cost↓</div></div></div>
+      </div>
+      <div class="case">
+        <div class="top"><div><h4>Flyback Converter</h4></div><span class="status val">Validated</span></div>
+        <p>Wide-input 400–1200 V flyback for solar pump controllers, running DCM to cut switching losses. Power stage validated in PSIM and MATLAB/Simulink before prototype.</p>
+        <div class="row"><div><div class="mv">1200V</div><div class="ml">Max input</div></div><div><div class="mv">DCM</div><div class="ml">Low loss</div></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== HISTORY ===================== -->
+<section class="section" id="history">
+  <div class="wrap reveal">
+    <div class="shead"><span class="idx">[ 04 ]</span><span class="name">Deployment History</span><span class="rule"></span></div>
+    <h2 class="stitle">Track record.</h2>
+    <div class="tl">
+      <div class="tlitem">
+        <div class="when">2025 — PRESENT · AUSTIN, TX</div>
+        <h4>Power Electronics Engineer</h4>
+        <div class="org">Polyax — Solid-State Transformers</div>
+        <ul>
+          <li>Developing SST building blocks — DAB isolation stages and active front ends — for medium-voltage datacenter and grid-edge power conversion.</li>
+          <li>SiC power-stage design, HF planar magnetics, digital control, and fast protection co-designed as one system.</li>
+        </ul>
+      </div>
+      <div class="tlitem">
+        <div class="when">AUG 2024 — PRESENT · KINGSVILLE, TX</div>
+        <h4>Graduate Research Assistant</h4>
+        <div class="org">Texas A&amp;M–Kingsville · NSF Award CNS-2219733</div>
+        <ul>
+          <li>Built CNN-LSTM &amp; XGBoost fault classifiers on Opal-RT HIL + Raspberry Pi — 99.01% accuracy, 0.27% false-alarm rate across LV control and MV grid interfaces.</li>
+          <li>Wrote bare-metal C/C++ for real-time ADC/PWM/SPI/I²C; authored electrical test plans and HIL validation reports for all NSF deliverables.</li>
+          <li>Identified hardware-level vulnerabilities in DOE-certified SMA inverters; delivered validated ground-fault mitigation strategies.</li>
+        </ul>
+      </div>
+      <div class="tlitem">
+        <div class="when">JAN 2023 — DEC 2023 · AHMEDABAD, IN</div>
+        <h4>Electrical Engineer — R&amp;D, Power Electronics</h4>
+        <div class="org">Lubi EV Solutions (Lubi Industries LLP)</div>
+        <ul>
+          <li>Designed 10+ high-voltage PCBAs in Altium (schematic→layout) for solar-pump and EV-charging platforms; EMI/RF mitigation, harness &amp; panel design on every board.</li>
+          <li>Built India's first EVSE simulator to full UL 2202/2251/2733 compliance; led a 4-engineer team on a custom EV-charging test kit.</li>
+          <li>MPPT controller with 35% higher field output and 75% BOM cost reduction; Python/LabVIEW automation cut test cycle time 40%.</li>
+        </ul>
+      </div>
+      <div class="tlitem">
+        <div class="when">JUN 2022 — JUL 2022 · AHMEDABAD, IN</div>
+        <h4>Electrical Engineering Intern</h4>
+        <div class="org">Protek Enterprises</div>
+        <ul>
+          <li>Designed a wide-input (400–1200 V) flyback PCBA in Altium for solar-pump controllers; DCM operation validated in PSIM &amp; Simulink.</li>
+          <li>Schematic review, DFM, and panel design for Indian Railways power-backup infrastructure.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CREDS ===================== -->
+<section class="section" id="creds">
+  <div class="wrap reveal">
+    <div class="shead"><span class="idx">[ 05 ]</span><span class="name">Publications &amp; Record</span><span class="rule"></span></div>
+    <h2 class="stitle">Peer-reviewed.</h2>
+    <div class="credgrid">
+      <div class="pubs">
+        <div class="pub"><span class="no">01</span><div><div class="t">Solar Powered Pump Controller for Agricultural Application: Design, Topology and Algorithm</div><div class="meta">IEEE · D. Patel et al.</div></div></div>
+        <div class="pub"><span class="no">02</span><div><div class="t">Design and Optimization of a Flyback Converter for Solar Pump Controller</div><div class="meta">IEEE · D. Patel et al.</div></div></div>
+        <div class="pub"><span class="no">03</span><div><div class="t">EVSE Simulator: A Backbone for EV Infrastructure</div><div class="meta">IEEE · D. Patel et al.</div></div></div>
+        <div class="pub"><span class="no">04</span><div><div class="t">Quantum GAN-Based Adversarial Attack Generation for Network Intrusion Detection System</div><div class="meta">IEEE · D. Patel et al.</div></div></div>
+      </div>
+      <div class="awards">
+        <div class="award"><div class="ah"><h5>NSF Research Scholarship</h5><span class="amt">$5,500</span></div><p>Ground-fault detection in solar inverters — Cyber-Physical Power &amp; Energy Systems Lab, TAMUK.</p></div>
+        <div class="award"><div class="ah"><h5>Dean's Merit Scholarship</h5><span class="amt">$1,000 + 2 SEM</span></div><p>4.0 GPA across all graduate coursework while carrying a full NSF research load + in-state tuition.</p></div>
+        <div class="award"><div class="ah"><h5>Hardware Team Leader</h5><span class="amt">EV TEST KIT</span></div><p>Led 4 engineers on voltage/current/duty-cycle/thermal test protocols for a custom EV-charging test kit.</p></div>
+        <div class="award"><div class="ah"><h5>B.E. Power Electronics</h5><span class="amt">GTU · 2023</span></div><p>Gujarat Technological University — foundation in converter design &amp; renewable integration.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CONTACT ===================== -->
+<section class="section" id="contact">
+  <div class="wrap reveal">
+    <div class="shead"><span class="idx">[ 06 ]</span><span class="name">Establish Link</span><span class="rule"></span></div>
+    <div class="contact-inner">
+      <div>
+        <h2 class="contact">Let's move<br><em>some energy.</em></h2>
+        <p>Open to power-electronics roles — DAB/AFE/SST, BMS, inverter systems, and R&amp;D in the datacenter, EV, and renewable energy space. Send the application; I'll reply fast.</p>
+      </div>
+      <div class="linklist">
+        <a class="linkrow" href="mailto:darshan.msee@gmail.com"><span class="l">Email</span><span class="r">darshan.msee@gmail.com</span><span class="arr">→</span></a>
+        <a class="linkrow" href="https://www.linkedin.com/in/darshan15/" target="_blank" rel="noopener"><span class="l">LinkedIn</span><span class="r">/in/darshan15</span><span class="arr">→</span></a>
+        <a class="linkrow" href="https://mseedarshan.framer.website/" target="_blank" rel="noopener"><span class="l">Portfolio</span><span class="r">mseedarshan.framer.website</span><span class="arr">→</span></a>
+        <a class="linkrow" href="tel:+13614637977"><span class="l">Direct</span><span class="r">361-463-7977</span><span class="arr">→</span></a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="glyph">⚡ DARSHAN PATEL · POWER ELECTRONICS · MSEE · AUSTIN TX · MMXXVI</div>
+    <div class="def">poly·ax /ˈpɑː-li-aks/ — many alternating variables. The conversion chain: grid → AFE → DAB → load. Built to be controllable, isolated, and field-validated.</div>
+  </div>
+</footer>
+
+<!-- ===================== DIAGRAM TEMPLATES (cloned into project cards) ===================== -->
+<template id="t-dab">
+<svg class="pe-svg" viewBox="0 0 720 320" role="img" aria-label="Dual active bridge converter block schematic">
+  <defs>
+    <marker id="ah" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="var(--hv)"/></marker>
+    <marker id="ac" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--arc)"/></marker>
+  </defs>
+  <text x="20" y="30" fill="var(--muted)" font-size="11" letter-spacing="2">DUAL ACTIVE BRIDGE · BIDIRECTIONAL</text>
+  <!-- power rail -->
+  <line x1="20" y1="150" x2="120" y2="150" stroke="var(--hv)" stroke-width="3" marker-end="url(#ah)"/>
+  <!-- input source -->
+  <rect x="22" y="120" width="56" height="60" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+  <text x="50" y="146" fill="var(--ink)" font-size="13" text-anchor="middle" font-weight="700">800V</text>
+  <text x="50" y="162" fill="var(--muted)" font-size="9" text-anchor="middle">VDC1</text>
+  <!-- primary bridge -->
+  <rect x="126" y="96" width="96" height="108" rx="8" fill="rgba(255,207,77,.05)" stroke="var(--hv)" stroke-width="1.6"/>
+  <text x="174" y="122" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">PRIMARY</text>
+  <text x="174" y="137" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">BRIDGE</text>
+  <!-- switch glyphs -->
+  <g stroke="var(--hv)" stroke-width="1.4" fill="none">
+    <rect x="140" y="150" width="13" height="13"/><rect x="160" y="150" width="13" height="13"/>
+    <rect x="180" y="150" width="13" height="13"/><rect x="198" y="150" width="11" height="13"/>
+  </g>
+  <text x="174" y="194" fill="var(--muted)" font-size="8.5" text-anchor="middle">4× SiC C3M0021120K</text>
+  <line x1="222" y1="150" x2="252" y2="150" stroke="var(--hv)" stroke-width="2.4"/>
+  <!-- Lk -->
+  <path d="M252 150 q6 -10 12 0 q6 -10 12 0 q6 -10 12 0" fill="none" stroke="var(--hv)" stroke-width="2"/>
+  <text x="276" y="138" fill="var(--muted)" font-size="9" text-anchor="middle">Lk</text>
+  <!-- transformer -->
+  <g stroke="var(--hv)" stroke-width="2" fill="none">
+    <path d="M300 128 q-9 8 0 16 q-9 8 0 16 q-9 8 0 16"/>
+    <path d="M330 128 q9 8 0 16 q9 8 0 16 q9 8 0 16"/>
+  </g>
+  <line x1="312" y1="120" x2="312" y2="180" stroke="var(--ink-2)" stroke-width="1.4"/>
+  <line x1="318" y1="120" x2="318" y2="180" stroke="var(--ink-2)" stroke-width="1.4"/>
+  <circle cx="306" cy="124" r="2" fill="var(--hv)"/><circle cx="324" cy="124" r="2" fill="var(--hv)"/>
+  <text x="315" y="200" fill="var(--muted)" font-size="9" text-anchor="middle">n : 1</text>
+  <!-- isolation barrier -->
+  <line x1="315" y1="74" x2="315" y2="232" stroke="var(--arc)" stroke-width="1.3" stroke-dasharray="5 5" opacity=".85"/>
+  <text x="315" y="68" fill="var(--arc)" font-size="9" text-anchor="middle" letter-spacing="1">REINFORCED ISOLATION</text>
+  <line x1="342" y1="150" x2="372" y2="150" stroke="var(--hv)" stroke-width="2.4"/>
+  <!-- secondary bridge -->
+  <rect x="372" y="96" width="96" height="108" rx="8" fill="rgba(255,207,77,.05)" stroke="var(--hv)" stroke-width="1.6"/>
+  <text x="420" y="122" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">SECONDARY</text>
+  <text x="420" y="137" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">BRIDGE</text>
+  <g stroke="var(--hv)" stroke-width="1.4" fill="none">
+    <rect x="386" y="150" width="13" height="13"/><rect x="406" y="150" width="13" height="13"/>
+    <rect x="426" y="150" width="13" height="13"/><rect x="444" y="150" width="11" height="13"/>
+  </g>
+  <text x="420" y="194" fill="var(--muted)" font-size="8.5" text-anchor="middle">sync. rectifier</text>
+  <line x1="468" y1="150" x2="560" y2="150" stroke="var(--hv)" stroke-width="3" marker-end="url(#ah)"/>
+  <rect x="560" y="120" width="56" height="60" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+  <text x="588" y="146" fill="var(--ink)" font-size="13" text-anchor="middle" font-weight="700">400V</text>
+  <text x="588" y="162" fill="var(--muted)" font-size="9" text-anchor="middle">VDC2</text>
+  <!-- phase shift control -->
+  <path d="M174 226 H420" stroke="var(--arc)" stroke-width="1.3" stroke-dasharray="4 4"/>
+  <path d="M174 226 V204" stroke="var(--arc)" stroke-width="1.3" marker-start="url(#ac)"/>
+  <path d="M420 226 V204" stroke="var(--arc)" stroke-width="1.3" marker-start="url(#ac)"/>
+  <text x="297" y="248" fill="var(--arc)" font-size="11" text-anchor="middle" font-weight="700">φ  PHASE-SHIFT MODULATION</text>
+  <text x="297" y="264" fill="var(--muted)" font-size="9" text-anchor="middle">ZVS held across load range</text>
+  <!-- footer annotations -->
+  <line x1="20" y1="290" x2="700" y2="290" stroke="var(--line)"/>
+  <text x="20" y="308" fill="var(--muted)" font-size="10">ƒsw ≈ 100 kHz</text>
+  <text x="240" y="308" fill="var(--muted)" font-size="10">η ≥ 98% (target)</text>
+  <text x="430" y="308" fill="var(--muted)" font-size="10">~10 kW module</text>
+  <text x="620" y="308" fill="var(--hv)" font-size="10" font-weight="700">↔ bidirectional</text>
+</svg>
+</template>
+
+<template id="t-afe">
+<svg class="pe-svg" viewBox="0 0 720 320" role="img" aria-label="Active front end three phase rectifier block schematic">
+  <defs>
+    <marker id="ah2" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="var(--hv)"/></marker>
+    <marker id="ag" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--grid)"/></marker>
+    <marker id="ao" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--arc)"/></marker>
+  </defs>
+  <text x="20" y="30" fill="var(--muted)" font-size="11" letter-spacing="2">ACTIVE FRONT END · 3φ AC–DC · REGENERATIVE</text>
+  <!-- 3 phase source -->
+  <g stroke="var(--ink-2)" stroke-width="1.4" fill="none">
+    <circle cx="46" cy="110" r="15"/><circle cx="46" cy="150" r="15"/><circle cx="46" cy="190" r="15"/>
+  </g>
+  <g stroke="var(--hv)" stroke-width="1.4" fill="none">
+    <path d="M40 110 q3 -6 6 0 q3 6 6 0"/><path d="M40 150 q3 -6 6 0 q3 6 6 0"/><path d="M40 190 q3 -6 6 0 q3 6 6 0"/>
+  </g>
+  <text x="46" y="226" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">3φ 480V</text>
+  <!-- boost inductors -->
+  <g stroke="var(--hv)" stroke-width="2.2" fill="none">
+    <path d="M62 110 H92 M92 110 q5 -9 10 0 q5 -9 10 0 q5 -9 10 0 H142"/>
+    <path d="M62 150 H92 M92 150 q5 -9 10 0 q5 -9 10 0 q5 -9 10 0 H142"/>
+    <path d="M62 190 H92 M92 190 q5 -9 10 0 q5 -9 10 0 q5 -9 10 0 H142"/>
+  </g>
+  <text x="112" y="98" fill="var(--muted)" font-size="9" text-anchor="middle">L (boost)</text>
+  <!-- active bridge -->
+  <rect x="146" y="80" width="150" height="140" rx="10" fill="rgba(255,207,77,.05)" stroke="var(--hv)" stroke-width="1.6"/>
+  <text x="221" y="108" fill="var(--ink)" font-size="12" text-anchor="middle" font-weight="700">ACTIVE BRIDGE</text>
+  <text x="221" y="124" fill="var(--muted)" font-size="9.5" text-anchor="middle">T-type / Vienna · 6× SiC</text>
+  <g stroke="var(--hv)" stroke-width="1.4" fill="none">
+    <rect x="168" y="150" width="14" height="14"/><rect x="192" y="150" width="14" height="14"/><rect x="216" y="150" width="14" height="14"/>
+    <rect x="168" y="175" width="14" height="14"/><rect x="192" y="175" width="14" height="14"/><rect x="216" y="175" width="14" height="14"/>
+  </g>
+  <text x="221" y="210" fill="var(--muted)" font-size="8.5" text-anchor="middle">PWM-controlled legs</text>
+  <line x1="296" y1="150" x2="338" y2="150" stroke="var(--hv)" stroke-width="3"/>
+  <!-- dc bus cap -->
+  <g stroke="var(--hv)" stroke-width="2.4">
+    <line x1="338" y1="128" x2="338" y2="172"/>
+    <line x1="350" y1="134" x2="350" y2="166"/>
+  </g>
+  <text x="344" y="190" fill="var(--muted)" font-size="9" text-anchor="middle">C bus</text>
+  <line x1="350" y1="150" x2="430" y2="150" stroke="var(--hv)" stroke-width="3" marker-end="url(#ah2)"/>
+  <rect x="430" y="118" width="74" height="64" rx="6" fill="none" stroke="var(--ink-2)" stroke-width="1.4"/>
+  <text x="467" y="146" fill="var(--ink)" font-size="14" text-anchor="middle" font-weight="700">800V</text>
+  <text x="467" y="164" fill="var(--muted)" font-size="9" text-anchor="middle">DC BUS</text>
+  <!-- control block -->
+  <rect x="146" y="248" width="220" height="44" rx="8" fill="rgba(55,224,232,.05)" stroke="var(--arc)" stroke-width="1.4"/>
+  <text x="256" y="268" fill="var(--arc)" font-size="11" text-anchor="middle" font-weight="700">SRF-PLL  +  dq CURRENT CONTROL</text>
+  <text x="256" y="283" fill="var(--muted)" font-size="9" text-anchor="middle">unity PF · THD &lt; 3% · bus regulation</text>
+  <!-- sensing (green dashed) -->
+  <path d="M104 206 V248" stroke="var(--grid)" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ag)"/>
+  <text x="104" y="242" fill="var(--grid)" font-size="8" text-anchor="middle">i,v sense</text>
+  <!-- gating (cyan) -->
+  <path d="M221 248 V222" stroke="var(--arc)" stroke-width="1.3" marker-end="url(#ao)"/>
+  <path d="M366 270 H467 V186" fill="none" stroke="var(--grid)" stroke-width="1.2" stroke-dasharray="4 4" marker-end="url(#ag)"/>
+  <line x1="520" y1="300" x2="700" y2="300" stroke="var(--line)"/>
+  <text x="510" y="300" fill="var(--hv)" font-size="10" font-weight="700" text-anchor="start">↔ regenerative</text>
+</svg>
+</template>
+
+<template id="t-hil">
+<svg class="pe-svg" viewBox="0 0 720 320" role="img" aria-label="Hardware in the loop fault detection block diagram">
+  <defs>
+    <marker id="ah3" markerWidth="9" markerHeight="9" refX="7" refY="4.5" orient="auto"><path d="M0 0L9 4.5L0 9Z" fill="var(--hv)"/></marker>
+    <marker id="ac3" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="var(--arc)"/></marker>
+  </defs>
+  <text x="20" y="30" fill="var(--muted)" font-size="11" letter-spacing="2">HIL FAULT DETECTION PIPELINE</text>
+  <!-- inverter plant -->
+  <rect x="24" y="110" width="120" height="86" rx="9" fill="rgba(255,207,77,.05)" stroke="var(--hv)" stroke-width="1.6"/>
+  <text x="84" y="146" fill="var(--ink)" font-size="12" text-anchor="middle" font-weight="700">GRID-TIED</text>
+  <text x="84" y="163" fill="var(--ink)" font-size="12" text-anchor="middle" font-weight="700">INVERTER</text>
+  <text x="84" y="182" fill="var(--muted)" font-size="9" text-anchor="middle">7 fault types</text>
+  <!-- opal-rt -->
+  <line x1="144" y1="153" x2="200" y2="153" stroke="var(--hv)" stroke-width="2.6" marker-end="url(#ah3)"/>
+  <text x="172" y="143" fill="var(--muted)" font-size="8.5" text-anchor="middle">fault inject</text>
+  <rect x="200" y="110" width="130" height="86" rx="9" fill="none" stroke="var(--arc)" stroke-width="1.6"/>
+  <text x="265" y="146" fill="var(--arc)" font-size="12" text-anchor="middle" font-weight="700">OPAL-RT</text>
+  <text x="265" y="163" fill="var(--arc)" font-size="12" text-anchor="middle" font-weight="700">OP4510 HIL</text>
+  <text x="265" y="182" fill="var(--muted)" font-size="9" text-anchor="middle">real-time emulation</text>
+  <line x1="330" y1="153" x2="386" y2="153" stroke="var(--arc)" stroke-width="2.2" stroke-dasharray="5 4" marker-end="url(#ac3)"/>
+  <text x="358" y="143" fill="var(--muted)" font-size="8.5" text-anchor="middle">ADC/SPI</text>
+  <!-- raspberry pi / model -->
+  <rect x="386" y="110" width="130" height="86" rx="9" fill="none" stroke="var(--ink-2)" stroke-width="1.6"/>
+  <text x="451" y="142" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">RPi 4 · EDGE</text>
+  <text x="451" y="159" fill="var(--ink)" font-size="11" text-anchor="middle" font-weight="700">CNN-LSTM</text>
+  <text x="451" y="176" fill="var(--muted)" font-size="9" text-anchor="middle">+ XGBoost</text>
+  <line x1="516" y1="153" x2="572" y2="153" stroke="var(--hv)" stroke-width="2.6" marker-end="url(#ah3)"/>
+  <!-- output -->
+  <rect x="572" y="110" width="124" height="86" rx="9" fill="rgba(84,209,122,.06)" stroke="var(--grid)" stroke-width="1.6"/>
+  <text x="634" y="140" fill="var(--grid)" font-size="13" text-anchor="middle" font-weight="700">99.01%</text>
+  <text x="634" y="157" fill="var(--ink-2)" font-size="9.5" text-anchor="middle">classification acc.</text>
+  <text x="634" y="176" fill="var(--ink-2)" font-size="9.5" text-anchor="middle">0.27% false alarm</text>
+  <!-- feature pipeline footer -->
+  <line x1="24" y1="240" x2="696" y2="240" stroke="var(--line)"/>
+  <text x="24" y="266" fill="var(--muted)" font-size="10">16 engineered thermal features → physics-weighted MI selection</text>
+  <text x="24" y="288" fill="var(--hv)" font-size="10" font-weight="700">69 → 23 features</text>
+  <text x="200" y="288" fill="var(--muted)" font-size="10">8.4M train / 15.8M test · XGBoost 99.09%</text>
+</svg>
+</template>
+
+<!-- ===================== SCRIPT (Three.js via CDN, graceful fallback) ===================== -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+(function(){
+  "use strict";
+  var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  /* ---- inject diagrams ---- */
+  function place(tplId, hostId){
+    var t=document.getElementById(tplId), h=document.getElementById(hostId);
+    if(t&&h) h.appendChild(t.content.cloneNode(true));
+  }
+  place("t-dab","diag-dab"); place("t-afe","diag-afe"); place("t-hil","diag-hil");
+
+  /* ---- nav: scroll state + mobile menu ---- */
+  var nav=document.getElementById("nav"), burger=document.getElementById("burger"), links=document.getElementById("navlinks");
+  window.addEventListener("scroll",function(){ nav.classList.toggle("scrolled", window.scrollY>40); }, {passive:true});
+  burger.addEventListener("click",function(){
+    var open=links.classList.toggle("open");
+    burger.setAttribute("aria-expanded", open?"true":"false");
+  });
+  links.addEventListener("click",function(e){ if(e.target.tagName==="A") links.classList.remove("open"); });
+
+  /* ---- reveal on scroll ---- */
+  var io=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){ if(en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); } });
+  },{threshold:.12});
+  document.querySelectorAll(".reveal").forEach(function(el){ io.observe(el); });
+
+  /* ---- animated counters ---- */
+  function runCount(el){
+    var to=parseFloat(el.dataset.to), dec=parseInt(el.dataset.dec||"0",10), dur=1400, t0=null;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min((ts-t0)/dur,1); var e=1-Math.pow(1-p,3);
+      el.textContent=(to*e).toFixed(dec); if(p<1) requestAnimationFrame(step); else el.textContent=to.toFixed(dec); }
+    requestAnimationFrame(step);
+  }
+  var cio=new IntersectionObserver(function(ents){
+    ents.forEach(function(en){ if(en.isIntersecting){ if(reduce){ en.target.textContent=parseFloat(en.target.dataset.to).toFixed(parseInt(en.target.dataset.dec||"0",10)); } else runCount(en.target); cio.unobserve(en.target); } });
+  },{threshold:.6});
+  document.querySelectorAll(".count").forEach(function(el){ cio.observe(el); });
+
+  /* ===================== WEBGL HERO — "GRID CONTROL BAY" ===================== */
+  var canvas=document.getElementById("bay"), fb=document.getElementById("fallback");
+  function showFallback(){ if(fb){ fb.style.opacity="1"; } if(canvas) canvas.style.display="none"; }
+
+  if(typeof THREE==="undefined" || !canvas){ showFallback(); return; }
+
+  var renderer, scene, camera, raf, W, H, phases=[], starfield, gridFloor;
+  var mouse={x:0,y:0}, target={x:0,y:0};
+
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:canvas, antialias:true, alpha:true});
+    renderer.setClearColor(0x000000,0);
+  }catch(err){ showFallback(); return; }
+
+  scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x0a0c10, 0.055);
+  camera=new THREE.PerspectiveCamera(58, 1, 0.1, 200);
+  camera.position.set(0, 6, 30);
+
+  // soft radial sprite for glowing points
+  function makeSprite(hex){
+    var c=document.createElement("canvas"); c.width=c.height=64;
+    var g=c.getContext("2d"), grd=g.createRadialGradient(32,32,0,32,32,32);
+    grd.addColorStop(0,hex); grd.addColorStop(.25,hex); grd.addColorStop(1,"rgba(0,0,0,0)");
+    g.fillStyle=grd; g.beginPath(); g.arc(32,32,32,0,Math.PI*2); g.fill();
+    var tex=new THREE.Texture(c); tex.needsUpdate=true; return tex;
+  }
+  var spriteAmber=makeSprite("rgba(255,207,77,1)");
+  var spriteCyan =makeSprite("rgba(55,224,232,1)");
+  var spriteVio  =makeSprite("rgba(138,124,255,1)");
+
+  // three-phase waveform ribbons (the signature)
+  var COUNT = 240, SPAN = 46, FREQ = 0.42, AMP = 3.0;
+  function makePhase(offset, sprite, color){
+    var geo=new THREE.BufferGeometry(), pos=new Float32Array(COUNT*3);
+    geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    var mat=new THREE.PointsMaterial({size:0.9, map:sprite, color:color, transparent:true,
+      blending:THREE.AdditiveBlending, depthWrite:false, opacity:0.95, sizeAttenuation:true});
+    var pts=new THREE.Points(geo,mat); pts.userData={offset:offset}; scene.add(pts);
+    return pts;
+  }
+  phases.push(makePhase(0, spriteAmber, 0xffcf4d));
+  phases.push(makePhase(Math.PI*2/3, spriteCyan, 0x37e0e8));
+  phases.push(makePhase(Math.PI*4/3, spriteVio, 0x8a7cff));
+
+  // ambient particulate field
+  (function(){
+    var N=420, geo=new THREE.BufferGeometry(), pos=new Float32Array(N*3);
+    for(var i=0;i<N;i++){ pos[i*3]=(Math.random()-0.5)*90; pos[i*3+1]=(Math.random()-0.2)*40-4; pos[i*3+2]=(Math.random()-0.5)*70-10; }
+    geo.setAttribute("position", new THREE.BufferAttribute(pos,3));
+    var mat=new THREE.PointsMaterial({size:0.32, map:spriteCyan, color:0x9fb4c4, transparent:true,
+      blending:THREE.AdditiveBlending, depthWrite:false, opacity:0.5});
+    starfield=new THREE.Points(geo,mat); scene.add(starfield);
+  })();
+
+  // receding grid plane (datacenter / grid reference)
+  (function(){
+    var grid=new THREE.GridHelper(160, 60, 0x37e0e8, 0x1a2230);
+    grid.position.y=-9; grid.material.transparent=true; grid.material.opacity=0.34;
+    gridFloor=grid; scene.add(grid);
+  })();
+
+  function resize(){
+    var h=canvas.parentElement; W=h.clientWidth; H=h.clientHeight;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
+    renderer.setSize(W,H,false); camera.aspect=W/H; camera.updateProjectionMatrix();
+  }
+  resize(); window.addEventListener("resize", resize);
+
+  window.addEventListener("mousemove",function(e){
+    mouse.x=(e.clientX/window.innerWidth-0.5); mouse.y=(e.clientY/window.innerHeight-0.5);
+  });
+
+  var t=0;
+  function frame(){
+    raf=requestAnimationFrame(frame);
+    t+=0.012;
+    // update phase waveforms
+    for(var p=0;p<phases.length;p++){
+      var pts=phases[p], arr=pts.geometry.attributes.position.array, off=pts.userData.offset;
+      for(var i=0;i<COUNT;i++){
+        var x=(i/(COUNT-1)-0.5)*SPAN;
+        var y=Math.sin(x*FREQ + t + off)*AMP + 1.5;
+        var z=Math.cos(x*0.18 + t*0.5 + off)*2.2 - 6;
+        arr[i*3]=x; arr[i*3+1]=y; arr[i*3+2]=z;
+      }
+      pts.geometry.attributes.position.needsUpdate=true;
+    }
+    if(starfield) starfield.rotation.y = t*0.012;
+    if(gridFloor) gridFloor.position.z = ((t*2)%8) - 4;
+    // parallax
+    target.x += (mouse.x - target.x)*0.04;
+    target.y += (mouse.y - target.y)*0.04;
+    camera.position.x = target.x*7;
+    camera.position.y = 6 - target.y*4;
+    camera.lookAt(0, 1.2, -4);
+    renderer.render(scene,camera);
+  }
+
+  if(reduce){
+    // single static frame, no animation loop
+    for(var p2=0;p2<phases.length;p2++){
+      var pts2=phases[p2], a2=pts2.geometry.attributes.position.array, o2=pts2.userData.offset;
+      for(var j=0;j<COUNT;j++){ var x2=(j/(COUNT-1)-0.5)*SPAN; a2[j*3]=x2; a2[j*3+1]=Math.sin(x2*FREQ+o2)*AMP+1.5; a2[j*3+2]=-6; }
+      pts2.geometry.attributes.position.needsUpdate=true;
+    }
+    renderer.render(scene,camera);
+  } else {
+    frame();
+    // pause when tab hidden / hero offscreen to save battery
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden){ cancelAnimationFrame(raf); } else { frame(); }
+    });
+  }
+})();
+</script>
+</body>
+</html>
